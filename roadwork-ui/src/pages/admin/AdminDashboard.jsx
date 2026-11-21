@@ -31,6 +31,7 @@ import DocumentCell from './DocumentCell'
 import FeedbackTab from './FeedbackTab'
 import InspectorsTab from './InspectorsTab'
 import { getInspectors } from '../../api/inspectionApi'
+import StatusMap from '../../components/StatusMap'
 
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('requests')
@@ -245,6 +246,12 @@ const [selectedComplaint, setSelectedComplaint] = useState(null)
             >
                 Inspectors
             </button>
+          <button
+              style={activeTab === 'map' ? styles.mainTabActive : styles.mainTab}
+              onClick={() => setActiveTab('map')}
+          >
+            Map
+          </button>
         </div>
 
         {activeTab === 'requests' && (
@@ -513,6 +520,7 @@ const [selectedComplaint, setSelectedComplaint] = useState(null)
         {activeTab === 'analytics' && <AnalyticsTab />}
         {activeTab === 'feedback' && <FeedbackTab />}
           {activeTab === 'inspectors' && <InspectorsTab />}
+        {activeTab === 'map' && <StatusMap height="600px" />}
       </div>
 
 

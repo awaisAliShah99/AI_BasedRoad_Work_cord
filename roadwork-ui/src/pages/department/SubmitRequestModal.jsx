@@ -6,6 +6,7 @@ import { submitWorkRequest } from '../../api/workRequestApi'
 import CameraCapture from '../../components/CameraCapture'
 import { uploadPhoto } from '../../api/uploadApi'
 import { getRoadSegments } from '../../api/roadSegmentApi'
+import SegmentPickerMap from '../../components/SegmentPickerMap'
 
 const WORK_TYPES = [
   'WATER_PIPE', 'GAS_PIPE', 'ELECTRICITY_CABLE',
@@ -114,6 +115,11 @@ function SubmitRequestModal({ onClose, onSuccess }) {
                 </option>
               ))}
             </select>
+            <SegmentPickerMap
+                segments={roadSegments}
+                selectedId={formData.roadSegmentId}
+                onSelect={(id) => setFormData(f => ({ ...f, roadSegmentId: String(id) }))}
+            />
           </div>
 
           <div style={styles.field}>

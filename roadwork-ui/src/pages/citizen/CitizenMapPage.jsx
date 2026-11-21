@@ -1,7 +1,7 @@
 // Citizen Portal - public map view + issue reporting
 import { useState, useEffect } from 'react'
 import Navbar from '../../components/Navbar'
-import WorkRequestMap from '../../components/WorkRequestMap'
+import StatusMap from '../../components/StatusMap'
 import MapLegend from '../../components/MapLegend'
 import ReportComplaintModal from './ReportComplaintModal'
 import CompletedWorkSection from './CompletedWorkSection'
@@ -88,8 +88,7 @@ function CitizenMapPage() {
           <div style={styles.emptyState}>Loading map...</div>
         ) : (
           <>
-            <WorkRequestMap requests={filtered} height="500px" />
-
+            <StatusMap height="500px" />
             <div style={styles.listSection}>
               <h3 style={styles.listTitle}>
                 {filtered.length} active work {filtered.length === 1 ? 'site' : 'sites'}
