@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Root cause: WorkRequest.java was updated after 004 ran.
+        Three new fields were added to the entity but never got a migration:
+          - document_status   → @Enumerated DocumentStatus (nullable — only set after admin reviews doc)
+          - document_remarks  → VARCHAR(500)               (nullable — admin's note on the document)
+          - is_emergency      → BOOLEAN DEFAULT false      (flags urgent requests)
+
+        Each column has its own changeSet with a preCondition guard.
+        If any column already exists (added manually in dev), Liquibase
+        marks it MARK_RAN and continues — no crash.
+    -->
+
+    <!-- ── Column 1: document_status ──────────────────────────── -->
+    <changeSet id="009-add-document-status-to-work-requests" author="shabir">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="work_requests" columnName="document_status"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="work_requests">
+            <column name="document_status" type="VARCHAR(50)">
+                <!--
+                    nullable — only set by admin after reviewing uploaded document.
+                    Maps to DocumentStatus enum: VERIFIED / REJECTED / PENDING_REVIEW
+                    Stored as String via @Enumerated(EnumType.STRING)
+                -->
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="work_requests" columnName="document_status"/>
+        </rollback>
+    </changeSet>
+
+    <!-- ── Column 2: document_remarks ────────────────────────── -->
+    <changeSet id="009-add-document-remarks-to-work-requests" author="shabir">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="work_requests" columnName="document_remarks"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="work_requests">
+            <column name="document_remarks" type="VARCHAR(500)">
+                <!--
+                    nullable — admin's written note when accepting or rejecting a document.
+                    e.g. "Document is blurry, please re-upload"
+                -->
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="work_requests" columnName="document_remarks"/>
+        </rollback>
+    </changeSet>
+
+    <!-- ── Column 3: is_emergency ────────────────────────────── -->
+    <changeSet id="009-add-is-emergency-to-work-requests" author="shabir">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="work_requests" columnName="is_emergency"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="work_requests">
+            <column name="is_emergency" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+                <!--
+                    Emergency requests are immediately alerted to admins
+                    and sorted to the top of the work request list.
+                    Default false — most requests are not emergencies.
+                -->
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="work_requests" columnName="is_emergency"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

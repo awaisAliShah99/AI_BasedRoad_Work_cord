@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Maps the InspectionReport entity.
+
+        Columns:
+          id                  → PK
+          work_request_id     → FK to work_requests (the job being inspected)
+          inspector_id        → FK to users (must have INSPECTOR role — enforced in service)
+          before_photo_url    → file path of the "before work" photo (nullable)
+          after_photo_url     → file path of the "after work" photo (nullable)
+          latitude            → geo-tag where inspector stood (nullable)
+          longitude           → geo-tag where inspector stood (nullable)
+          restoration_status  → enum: RESTORED / PARTIALLY_RESTORED / NOT_RESTORED
+          remarks             → inspector's free-text notes (nullable)
+          created_at          → auto-set by @CreationTimestamp (Hibernate)
+
+        Indexes:
+          - work_request_id   → "find all reports for this work request"
+          - inspector_id      → "find all reports submitted by this inspector"
+    -->
+
+    <changeSet id="008-create-inspection-reports" author="shabir">
+        <preConditions onFail="MARK_RAN">
+            <not><tableExists tableName="inspection_reports"/></not>
+        </preConditions>
+
+        <createTable tableName="inspection_reports">
+
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <!-- FK → work_requests: which job is being inspected -->
+            <column name="work_request_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_inspection_reports_work_request"
+                             references="work_requests(id)"/>
+            </column>
+
+            <!-- FK → users: the inspector who submitted this report -->
+            <column name="inspector_id" type="BIGINT">
+                <constraints nullable="false"
+                             foreignKeyName="fk_inspection_reports_inspector"
+                             references="users(id)"/>
+            </column>
+
+            <!-- Photo URLs — stored as relative paths under app.upload.dir -->
+            <column name="before_photo_url" type="VARCHAR(500)"/>
+            <column name="after_photo_url"  type="VARCHAR(500)"/>
+
+            <!-- Geo-tag captured from browser/mobile GPS when report is submitted -->
+            <column name="latitude"  type="DOUBLE PRECISION"/>
+            <column name="longitude" type="DOUBLE PRECISION"/>
+
+            <!-- RestorationStatus enum: RESTORED / PARTIALLY_RESTORED / NOT_RESTORED -->
+            <column name="restoration_status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <!-- Inspector's free-text notes about the site condition -->
+            <column name="remarks" type="TEXT"/>
+
+            <!-- Set by Hibernate @CreationTimestamp — not updated after insert -->
+            <column name="created_at" type="TIMESTAMP"/>
+
+        </createTable>
+
+        <!-- Index: used by InspectionReportRepository.findByWorkRequestId() -->
+        <createIndex tableName="inspection_reports"
+                     indexName="idx_inspection_reports_work_request_id">
+            <column name="work_request_id"/>
+        </createIndex>
+
+        <!-- Index: used by InspectionReportRepository.findByInspectorId() -->
+        <createIndex tableName="inspection_reports"
+                     indexName="idx_inspection_reports_inspector_id">
+            <column name="inspector_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropTable tableName="inspection_reports"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
