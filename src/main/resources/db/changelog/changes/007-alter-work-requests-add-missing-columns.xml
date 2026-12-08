@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Work requests table was created in 004 but two columns from the
+        WorkRequest entity were missed:
+          - document_url        → stores the uploaded document path
+          - assigned_inspector_id → FK to users (the inspector assigned by admin)
+
+        Using addColumn (not recreating the table) so existing data is safe.
+        preConditions guard each column independently — if one already exists
+        (e.g. you added it manually in dev), Liquibase skips it cleanly.
+    -->
+
+    <!-- ── Column 1: document_url ──────────────────────────────── -->
+    <changeSet id="007-add-document-url-to-work-requests" author="shabir">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="work_requests" columnName="document_url"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="work_requests">
+            <column name="document_url" type="VARCHAR(500)">
+                <!-- nullable — not every request has an attached document -->
+            </column>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="work_requests" columnName="document_url"/>
+        </rollback>
+    </changeSet>
+
+    <!-- ── Column 2: assigned_inspector_id ────────────────────── -->
+    <changeSet id="007-add-assigned-inspector-to-work-requests" author="shabir">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="work_requests" columnName="assigned_inspector_id"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="work_requests">
+            <column name="assigned_inspector_id" type="BIGINT">
+                <!-- nullable — inspector is assigned AFTER approval, not at submission -->
+            </column>
+        </addColumn>
+
+        <!-- FK: assigned_inspector_id → users(id) -->
+        <addForeignKeyConstraint
+                baseTableName="work_requests"
+                baseColumnNames="assigned_inspector_id"
+                constraintName="fk_work_requests_assigned_inspector"
+                referencedTableName="users"
+                referencedColumnNames="id"/>
+
+        <!-- Index: speeds up "find all requests assigned to inspector X" query -->
+        <createIndex tableName="work_requests"
+                     indexName="idx_work_requests_assigned_inspector">
+            <column name="assigned_inspector_id"/>
+        </createIndex>
+
+        <rollback>
+            <dropIndex tableName="work_requests"
+                       indexName="idx_work_requests_assigned_inspector"/>
+            <dropForeignKeyConstraint
+                    baseTableName="work_requests"
+                    constraintName="fk_work_requests_assigned_inspector"/>
+            <dropColumn tableName="work_requests" columnName="assigned_inspector_id"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

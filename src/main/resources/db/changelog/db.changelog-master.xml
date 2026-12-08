@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <include file="db/changelog/changes/001-create-departments.xml"/>
+    <include file="db/changelog/changes/002-create-road-segments.xml"/>
+    <include file="db/changelog/changes/003-create-users.xml"/>
+    <include file="db/changelog/changes/004-create-work-requests.xml"/>
+    <include file="db/changelog/changes/005-create-citizen-complaints.xml"/>
+    <include file="db/changelog/changes/006-create-conflicts.xml"/>
+    <include file="db/changelog/changes/007-alter-work-requests-add-missing-columns.xml"/>
+    <include file="db/changelog/changes/008-create-inspection-reports.xml"/>
+    <include file="db/changelog/changes/009-alter-work-requests-add-missing-columns-batch2.xml"/>
+</databaseChangeLog>
